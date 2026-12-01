@@ -488,8 +488,12 @@ ffmpeg = ""                  # 留空则查 PATH
 | 产物 | 方式 |
 |---|---|
 | 二进制 | goreleaser：linux/darwin/windows × amd64/arm64，tar.gz / zip + `checksums.txt` + SBOM + provenance attestation |
-| 容器 | `ghcr.io/juncaifeng/rdread:latest-lean`（distroless，无 ffmpeg）<br>`ghcr.io/juncaifeng/rdread:latest-full`（debian-slim + ffmpeg） |
-| 创建仓库 | `gh repo create --public`（已完成） |
+| 容器（稳定通道） | `ghcr.io/juncaifeng/rdread:latest-lean`（distroless，无 ffmpeg）<br>`ghcr.io/juncaifeng/rdread:latest-full`（debian-slim + ffmpeg） |
+| 容器（开发通道） | `:dev` / `:dev-lean` / `:dev-full`，随 `dev` 分支每次提交更新 |
+| 容器（版本化） | `:<version>-lean` / `:<version>-full`，仅 tag 触发 |
+
+分支模型：`dev` 日常开发 → `main` 只接收合并 → 在 `main` 上打 `v*` tag 触发 release。
+`v*-rc.*` 自动标记为 prerelease。
 
 `CGO_ENABLED=0` 全平台交叉编译——这是选 `modernc.org/sqlite` 换来的红利，goreleaser 配置因此极简。
 

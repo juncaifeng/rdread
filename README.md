@@ -87,13 +87,43 @@ cd web && npm ci && npm run dev      # Vite 代理 /api 到 8787
 cd web && npm run build              # 产物写入 web/dist
 ```
 
+## 分支与发布
+
+```
+dev ──► main ──► tag v0.1.0
+│       │         │
+│       │         └─ goreleaser 出二进制 + 版本化镜像 + provenance 签名
+│       └─ 稳定分支：镜像 latest / latest-lean / latest-full
+└─ 日常开发：镜像 dev / dev-lean / dev-full
+```
+
+| 分支 / 事件 | CI | 容器镜像 tag |
+|---|---|---|
+| `dev` | lint / test / build 全量 | `dev`、`dev-lean`、`dev-full`、`sha-<sha>-<flavor>` |
+| `main` | 同上 | `latest`、`latest-lean`、`latest-full`、`sha-<sha>-<flavor>` |
+| tag `v*` | 同上 + release | `<version>`、`<version>-lean`、`<version>-full` |
+
+发版流程：
+
+```bash
+git checkout dev && git merge --ff-only origin/dev   # 同步
+# ……在 dev 上开发，CI 按 dev 通道出镜像……
+git checkout main && git merge --no-ff dev
+git push origin main
+git tag v0.1.0 && git push origin v0.1.0             # 触发 release
+```
+
+`v*-rc.*`、`v*-beta.*` 这类 tag 会被 goreleaser 自动标记为 prerelease，适合在 `dev` 上做预发。
+
 ## 分发
 
 | 产物 | 位置 |
 |---|---|
 | 二进制 | Release 页的 `rdread_<version>_<os>_<arch>.tar.gz` / `.zip`，附 `checksums.txt` |
-| 容器（精简，无 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest-lean` |
-| 容器（含 ffmpeg，视频可用） | `ghcr.io/juncaifeng/rdread:latest-full` |
+| 容器 · 稳定（精简，无 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest-lean` |
+| 容器 · 稳定（含 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest-full` |
+| 容器 · 开发通道 | `ghcr.io/juncaifeng/rdread:dev` / `:dev-lean` / `:dev-full` |
+| 容器 · 指定版本 | `ghcr.io/juncaifeng/rdread:<version>-lean` / `:<version>-full` |
 
 ## 许可
 
