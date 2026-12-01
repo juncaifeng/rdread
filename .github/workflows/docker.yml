@@ -2,7 +2,7 @@ name: docker
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -29,8 +29,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: 构建时间
-        run: echo "BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      # 分支 → 镜像通道：
+      #   main → latest / latest-lean / latest-full
+      #   dev  → dev / dev-lean / dev-full
+      #   tag  → <version> / <version>-lean / <version>-full
+      - name: 计算通道与版本
+        id: ch
+        run: |
+          short_sha="${GITHUB_SHA::7}"
+          case "${GITHUB_REF}" in
+            refs/heads/main) channel="latest"; version="0.0.0-main.${short_sha}" ;;
+            refs/heads/dev)  channel="dev";    version="0.0.0-dev.${short_sha}" ;;
+            refs/tags/*)     channel="";       version="${GITHUB_REF_NAME}" ;;
+            *)               channel="";       version="0.0.0-${short_sha}" ;;
+          esac
+          echo "channel=${channel}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
@@ -46,10 +61,13 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest,enable=${{ matrix.flavor == 'lean' && github.ref == 'refs/heads/main' }}
-            type=raw,value=latest-${{ matrix.flavor }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=${{ steps.ch.outputs.channel }},enable=${{ steps.ch.outputs.channel != '' && matrix.flavor == 'lean' }}
+            type=raw,value=${{ steps.ch.outputs.channel }}-lean,enable=${{ steps.ch.outputs.channel != '' && matrix.flavor == 'lean' }}
+            type=raw,value=${{ steps.ch.outputs.channel }}-full,enable=${{ steps.ch.outputs.channel != '' && matrix.flavor == 'full' }}
+            type=semver,pattern={{version}},enable=${{ matrix.flavor == 'lean' }}
+            type=semver,pattern={{version}}-lean,enable=${{ matrix.flavor == 'lean' }}
+            type=semver,pattern={{version}}-full,enable=${{ matrix.flavor == 'full' }}
             type=sha,format=short,suffix=-${{ matrix.flavor }}
-            type=semver,pattern={{version}}-${{ matrix.flavor }}
 
       - uses: docker/build-push-action@v7
         with:
@@ -60,9 +78,9 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            VERSION=${{ github.ref_name }}
+            VERSION=${{ steps.ch.outputs.version }}
             COMMIT=${{ github.sha }}
-            DATE=${{ env.BUILD_DATE }}
+            DATE=${{ steps.ch.outputs.build_date }}
           cache-from: type=gha,scope=${{ matrix.flavor }}
           cache-to: type=gha,mode=max,scope=${{ matrix.flavor }}
           provenance: true

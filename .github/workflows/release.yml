@@ -45,6 +45,10 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      # .goreleaser.yaml 的 sboms 需要 syft 在 PATH 中
+      - name: 安装 syft
+        uses: anchore/sbom-action/download-syft@v0
+
       - name: goreleaser
         uses: goreleaser/goreleaser-action@v7
         with:
