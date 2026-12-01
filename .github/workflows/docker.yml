@@ -60,6 +60,11 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # 关闭 metadata-action 的自动 latest：否则 semver tag 事件下
+          # 两个 flavor 都会拿到 latest，latest 可能指向带 ffmpeg 的大镜像。
+          # latest 只由 main 分支的 lean 镜像通过下面的 raw tag 维护。
+          flavor: |
+            latest=false
           tags: |
             type=raw,value=${{ steps.ch.outputs.channel }},enable=${{ steps.ch.outputs.channel != '' && matrix.flavor == 'lean' }}
             type=raw,value=${{ steps.ch.outputs.channel }}-lean,enable=${{ steps.ch.outputs.channel != '' && matrix.flavor == 'lean' }}
