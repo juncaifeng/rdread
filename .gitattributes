@@ -1,0 +1,12 @@
+# 统一换行，避免 Windows 上 CRLF 破坏 Dockerfile / shell / YAML
+* text=auto eol=lf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.mp4 binary
+*.webm binary

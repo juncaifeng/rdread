@@ -1,0 +1,61 @@
+version: 2
+
+project_name: rdread
+
+builds:
+  - id: rdread
+    main: ./cmd/rdread
+    binary: rdread
+    env:
+      - CGO_ENABLED=0
+    tags:
+      - embeddist
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/juncaifeng/rdread/internal/version.Version={{ .Version }}
+      - -X github.com/juncaifeng/rdread/internal/version.Commit={{ .Commit }}
+      - -X github.com/juncaifeng/rdread/internal/version.Date={{ .Date }}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    files:
+      - README.md
+      - docs/design.md
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+
+release:
+  draft: false
+  prerelease: auto
+  footer: |
+    **容器镜像**
+    - `ghcr.io/juncaifeng/rdread:{{ .Version }}-lean` — 精简，无 ffmpeg
+    - `ghcr.io/juncaifeng/rdread:{{ .Version }}-full` — 含 ffmpeg，视频可用

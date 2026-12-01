@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rdread（未构建前端）</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.7;
+      }
+      main { max-width: 42rem; padding: 2rem; }
+      code { padding: .15em .4em; border-radius: .3em; background: rgba(127,127,127,.18); }
+      h1 { font-size: 1.3rem; margin: 0 0 1rem; }
+      p { margin: .6rem 0; opacity: .85; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>这是占位页面，前端尚未打包进二进制</h1>
+      <p>当前二进制由默认构建产出（不含 <code>-tags embeddist</code>）。</p>
+      <p>要看真实界面：</p>
+      <p>
+        <code>cd web &amp;&amp; npm ci &amp;&amp; npm run build</code><br />
+        然后 <code>go build -tags embeddist ./cmd/rdread</code>
+      </p>
+      <p>接口可用性检查：<code>GET /health</code></p>
+    </main>
+  </body>
+</html>
