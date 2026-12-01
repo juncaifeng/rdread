@@ -1,0 +1,24 @@
+# 构建上下文瘦身：node_modules 与 .git 会显著拖慢镜像构建
+.git
+.github
+.vscode
+.idea
+
+# 运行时数据与产物
+data
+bin
+dist
+*.db
+*.db-wal
+*.db-shm
+config.toml
+
+# 前端产物与依赖（镜像内重新构建）
+web/node_modules
+web/dist
+
+# 与镜像无关的文档
+docs
+README.md
+.goreleaser.yaml
+.golangci.yml
