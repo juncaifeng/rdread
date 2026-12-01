@@ -5,7 +5,7 @@
 # 需要完整视频能力请用 Dockerfile.full。
 
 ARG NODE_IMAGE=node:22-alpine
-ARG GO_IMAGE=golang:1.24-alpine
+ARG GO_IMAGE=golang:1.26-alpine
 
 FROM ${NODE_IMAGE} AS web
 WORKDIR /src/web

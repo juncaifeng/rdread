@@ -76,6 +76,8 @@ docker/             lean / full 两套镜像
 
 ## 本地开发
 
+需要 **Go 1.26+**（依赖集要求）、Node 22+（仅前端）。
+
 ```bash
 go run ./cmd/rdread doctor --data-dir ./tmp-data
 go test ./... -race
