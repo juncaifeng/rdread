@@ -271,7 +271,9 @@ CREATE VIRTUAL TABLE post_fts USING fts5(
 );
 ```
 
-`trigram` 同时支持英文子串与中文（中文没有空格，`unicode61` 等于失效）。代价是不做词干化，检索偏"子串匹配"。**该分词器需 SQLite ≥ 3.34，且 `modernc.org/sqlite` 的 FTS5 需开启 build tag，见 14 节待验证项 A。**
+`trigram` 同时支持英文子串与中文（中文没有空格，`unicode61` 等于失效）。代价是不做词干化，检索偏"子串匹配"，且查询串少于 3 个字符时 FTS 无法匹配，上层回退到 `LIKE`。
+
+**已验证**（`internal/store/capability_test.go`）：`modernc.org/sqlite v1.64.0` 默认编译开启 `ENABLE_FTS5`，无需 build tag；`trigram` 分词器可用，中文子串与英文子串均能命中。该测试作为回归门禁，防止升级驱动后悄悄退化。
 
 ---
 
@@ -438,6 +440,8 @@ Web 首页即仪表盘，数据全部来自 `fetch_run` / `source` / `media` 表
 `config.toml`，环境变量可逐项覆盖（`RDRREAD_` 前缀）。
 
 ```toml
+data_dir = "data"
+
 [server]
 addr = "127.0.0.1:8787"
 insecure_bind = false        # 非回环地址必须显式置 true
@@ -456,19 +460,20 @@ global_qpm = 90              # 低于 100，留余量
 scheduler_tick_s = 5
 default_poll_interval_s = 900
 bootstrap_pages = 3
+known_streak_stop = 3        # 连续命中已知帖多少条即停止翻页
 score_refresh_window_h = 24
 score_refresh_max = 5
 max_comment_depth = 3
+list_page_size = 100
 
 [media]
 mode = "on_demand"           # off|on_demand|eager
 dir = "data/media"
 max_bytes = 21474836480
 ffmpeg = ""                  # 留空则查 PATH
-
-[web]
-dir = "data"
 ```
+
+环境变量前缀 `RDRREAD_`，凭证类推荐走环境变量而不是文件。
 
 无鉴权的安全边界：
 
@@ -494,13 +499,13 @@ dir = "data"
 
 ## 12. 里程碑
 
-| 阶段 | 内容 | 验收 |
-|---|---|---|
-| M1 | store + 迁移；OAuth + 令牌桶；subreddit `/new` 增量；CLI `source add/sync/ls/read`；`doctor`；极简列表页 | 订阅 5 个 sub 连续跑 3 天，无重复、无遗漏 |
-| M2 | 五种订阅类型；两阶段过滤 + dry-run；`source test` | 噪音条目下降 ≥ 50%，规则可解释 |
-| M3 | 媒体按需下载（图/gallery/video 降级）；评论树；FTS | 断网可读完整帖 |
-| M4 | REST + SSE + `/metrics`；MCP（只读）；双镜像；`--backend http` | 远端 CLI 与 MCP 可用，仪表盘数据自洽 |
-| M5 | 调度优化、缓存 LRU、配置导入导出、`-race` 压测 | 长跑 30 天无泄漏 |
+| 阶段 | 内容 | 验收 | 状态 |
+|---|---|---|---|
+| M1 | store + 迁移；OAuth + 令牌桶；subreddit `/new` 增量；CLI `source add/sync/ls/read`；`doctor`；极简列表页 | 订阅 5 个 sub 连续跑 3 天，无重复、无遗漏 | **已完成**（长跑观察中） |
+| M2 | 五种订阅类型；两阶段过滤 + dry-run；`source test` | 噪音条目下降 ≥ 50%，规则可解释 | 待开始 |
+| M3 | 媒体按需下载（图/gallery/video 降级）；评论树；FTS | 断网可读完整帖 | 待开始 |
+| M4 | REST + SSE + `/metrics`；MCP（只读）；双镜像；`--backend http` | 远端 CLI 与 MCP 可用，仪表盘数据自洽 | 部分完成（REST 已通） |
+| M5 | 调度优化、缓存 LRU、配置导入导出、`-race` 压测 | 长跑 30 天无泄漏 | 待开始 |
 
 ---
 
@@ -527,8 +532,8 @@ dir = "data"
 
 | # | 事项 | 影响 | 验证时机 |
 |---|---|---|---|
-| A | `modernc.org/sqlite` 的 FTS5 build tag（历史上是 `sqlite_fts5`）是否生效 | 搜索功能 | **M1 就用最小用例验证**，别拖到 M3 |
-| B | `trigram` 分词器可用性（需 SQLite ≥ 3.34） | 中文检索 | 同上 |
+| A | ~~`modernc.org/sqlite` 的 FTS5 build tag 是否生效~~ | 搜索功能 | **已解决**：v1.64.0 默认开启 `ENABLE_FTS5`，无需 tag，已固化为测试 |
+| B | ~~`trigram` 分词器可用性~~ | 中文检索 | **已解决**：可用，中文/英文子串均命中，已固化为测试 |
 | C | Reddit 网络可达性（需代理） | 全功能 | M1 `doctor` |
 | D | `v.redd.it` DASH 合流，ffmpeg 缺失时的降级体验 | 视频 | M3 |
 | E | `preview.redd.it` 签名 URL 过期 | 缩略图 | M3 |

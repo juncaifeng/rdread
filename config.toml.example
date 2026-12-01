@@ -1,0 +1,43 @@
+# rdread 配置示例。复制为 config.toml 后修改；该文件名已被 .gitignore 忽略。
+# 所有项都可用环境变量覆盖，凭证建议走环境变量而非文件。
+
+data_dir = "data"
+
+[server]
+# 只监听回环地址。要内网访问必须同时打开下面的开关。
+addr = "127.0.0.1:8787"
+insecure_bind = false
+
+[reddit]
+# 在 https://www.reddit.com/prefs/apps 创建 script 类型应用后获得。
+# 对应环境变量：RDRREAD_REDDIT_CLIENT_ID / _CLIENT_SECRET / _USERNAME / _PASSWORD
+client_id = ""
+client_secret = ""
+username = ""
+password = ""
+# Reddit 要求形如 platform:appid:version (by /u/name)，乱填会被直接拒绝。
+user_agent = "windows:rdread:0.1.0 (by /u/CHANGEME)"
+# 留空则读取 HTTPS_PROXY / HTTP_PROXY 环境变量。
+proxy = ""
+timeout_s = 30
+
+[ingest]
+# Reddit 非商业配额约 100 QPM，留出余量。
+global_qpm = 90
+scheduler_tick_s = 5
+default_poll_interval_s = 900
+# 新订阅回填的页数（每页最多 100 条）。
+bootstrap_pages = 3
+# 连续命中已知帖子多少条就停止翻页，防止置顶帖造成整页误判。
+known_streak_stop = 3
+score_refresh_window_h = 24
+score_refresh_max = 5
+max_comment_depth = 3
+list_page_size = 100
+
+[media]
+# off | on_demand | eager（M3 生效）
+mode = "on_demand"
+dir = "data/media"
+max_bytes = 21474836480
+ffmpeg = ""
