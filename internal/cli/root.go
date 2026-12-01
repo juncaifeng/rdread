@@ -110,13 +110,13 @@ func openApp(o *options) (*app, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if _, err := st.Migrate(ctx); err != nil {
-		st.Close()
+		_ = st.Close()
 		return nil, err
 	}
 
 	svc, err := core.New(st, cfg)
 	if err != nil {
-		st.Close()
+		_ = st.Close()
 		return nil, err
 	}
 

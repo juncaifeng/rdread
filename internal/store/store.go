@@ -54,7 +54,7 @@ func Open(path string) (*Store, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, fmt.Errorf("连接数据库 %s: %w", path, err)
 	}
 
@@ -122,14 +122,14 @@ func (s *Store) Migrate(ctx context.Context) (int, error) {
 			return current, fmt.Errorf("开启迁移事务: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx, string(body)); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return current, fmt.Errorf("执行迁移 %s: %w", entry, err)
 		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO schema_migrations(version, name, applied_at) VALUES (?, ?, ?)`,
 			version, filepath.Base(entry), time.Now().Unix(),
 		); err != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			return current, fmt.Errorf("记录迁移 %s: %w", entry, err)
 		}
 		if err := tx.Commit(); err != nil {
@@ -206,7 +206,7 @@ func (s *Store) Inspect(ctx context.Context) (Capabilities, error) {
 	for rows.Next() {
 		var opt string
 		if err := rows.Scan(&opt); err != nil {
-			rows.Close()
+			_ = rows.Close()
 			return caps, err
 		}
 		if strings.Contains(opt, "ENABLE_FTS5") {
@@ -227,7 +227,7 @@ func (s *Store) Inspect(ctx context.Context) (Capabilities, error) {
 		if _, err := s.db.ExecContext(ctx,
 			`CREATE VIRTUAL TABLE IF NOT EXISTS temp.trigram_probe USING fts5(x, tokenize='trigram')`); err == nil {
 			caps.TrigramFTS = true
-			s.db.ExecContext(ctx, `DROP TABLE IF EXISTS temp.trigram_probe`)
+			_, _ = s.db.ExecContext(ctx, `DROP TABLE IF EXISTS temp.trigram_probe`)
 		}
 	}
 

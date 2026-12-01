@@ -12,6 +12,20 @@ linters:
     - misspell
     - unconvert
     - unparam
+  settings:
+    errcheck:
+      # 终端输出与资源关闭的返回值无法有意义的处理，统一豁免；
+      # 业务错误一律显式检查（其余 errcheck 告警保持开启）。
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (io.Closer).Close
+        - (*database/sql.DB).Close
+        - (*database/sql.Tx).Rollback
+        - (*database/sql.Rows).Close
+        - (*os.File).Close
+        - (*text/tabwriter.Writer).Flush
 
 formatters:
   enable:

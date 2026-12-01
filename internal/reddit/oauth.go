@@ -152,7 +152,7 @@ func (c *Client) fetchTokenLocked(ctx context.Context) error {
 		if msg == "" {
 			msg = truncate(string(body), 300)
 		}
-		return fmt.Errorf("Reddit 未返回 access_token（%s）", msg)
+		return fmt.Errorf("未从 Reddit 拿到 access_token（%s）", msg)
 	}
 
 	tok := &Token{

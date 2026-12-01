@@ -118,7 +118,7 @@ func runChecks(ctx context.Context, a *app) []checkResult {
 	} else if err := os.WriteFile(probe, []byte("ok"), 0o600); err != nil {
 		add(checkResult{"数据目录", statusFail, err.Error(), "目录不可写，检查权限"})
 	} else {
-		os.Remove(probe)
+		_ = os.Remove(probe)
 		add(checkResult{"数据目录", statusOK, "可读写", ""})
 	}
 
