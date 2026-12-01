@@ -119,11 +119,13 @@ git tag v0.1.0 && git push origin v0.1.0             # 触发 release
 
 | 产物 | 位置 |
 |---|---|
-| 二进制 | Release 页的 `rdread_<version>_<os>_<arch>.tar.gz` / `.zip`，附 `checksums.txt` |
-| 容器 · 稳定（精简，无 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest-lean` |
+| 二进制 | Release 页的 `rdread_<version>_<os>_<arch>.tar.gz` / `.zip`，附 `checksums.txt` 与 `.sbom.json` |
+| 容器 · 稳定（精简，无 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest`（等价于 `latest-lean`） |
 | 容器 · 稳定（含 ffmpeg） | `ghcr.io/juncaifeng/rdread:latest-full` |
 | 容器 · 开发通道 | `ghcr.io/juncaifeng/rdread:dev` / `:dev-lean` / `:dev-full` |
 | 容器 · 指定版本 | `ghcr.io/juncaifeng/rdread:<version>-lean` / `:<version>-full` |
+
+`latest` 只指向精简版，不会被 full 镜像覆盖。
 
 ## 许可
 
