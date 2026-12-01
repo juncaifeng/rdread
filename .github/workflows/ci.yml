@@ -49,7 +49,7 @@ jobs:
       # golangci-lint 在 Windows runner 上支持有限，只在 Linux 执行
       - name: golangci-lint
         if: runner.os == 'Linux'
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@v9
         with:
           version: latest
           args: --timeout=5m
